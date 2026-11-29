@@ -23,6 +23,14 @@ export interface Reading {
 
 export const readings: Reading[] = [
   {
+    title: '后AI时代最重要的问题',
+    author: '冯骥',
+    publisher: '冯骥Yocar',
+    url: 'https://mp.weixin.qq.com/s/Cx4glqRTxpIbUv6MiAA-9w',
+    topics: ['ai', 'ideas'],
+    description: '冯骥从游戏创作谈起，追问如果 AI 大规模替代人类劳动，社会该如何理解人的价值、分配新增财富。',
+  },
+  {
     title: 'Agent大评测指南：一门纯粹的实践学科',
     author: '作者待核实',
     url: 'https://mp.weixin.qq.com/s/u7hRTnh3OZd_UWHy13WHZg',
