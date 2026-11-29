@@ -2,6 +2,8 @@ import { Instagram, Linkedin, Coffee, Camera, Twitter } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
+import Link from 'next/link';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { photographerInfo } from '@/data/photographer';
 import { photographyImages } from '@/data/photography';
 import { Button } from '@/components/ui/button';
@@ -22,6 +24,7 @@ export function Footer() {
   const { loading, handleBuyCoffee } = useBuyCoffee();
   const [showGallery, setShowGallery] = useState(false);
   const pathname = usePathname();
+  const { lang } = useLanguage();
   // 学习类页面（期权/套利学园）不展示摄影作品集入口
   const showPhotography = !pathname.startsWith('/learn');
 
@@ -136,6 +139,10 @@ export function Footer() {
                 {process.env.NEXT_PUBLIC_APP_VERSION} · {process.env.NEXT_PUBLIC_BUILD_SHA}
               </span>
             </p>
+
+            <Link href="/sitemap" className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground">
+              {lang === 'zh' ? '站点地图' : 'Site map'}
+            </Link>
 
             <div className="flex items-center gap-3">
               <motion.a
