@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { blogPosts as staticPosts } from '@/data/blog';
+import { localNotes } from '@/data/notes';
 import { BlogCard } from '@/components/blog/BlogCard';
 import { NoteCard } from '@/components/blog/NoteCard';
 import { SEOHead } from '@/components/seo/SEOHead';
@@ -67,6 +68,10 @@ export default function Blog() {
   // Supabase live data
   const { data: livePosts } = useSubstackPosts();
   const { data: liveNotes, isLoading: notesLoading } = useSubstackNotes();
+
+  const allNotes = [...localNotes, ...(liveNotes ?? [])].sort(
+    (a, b) => new Date(b.note_date ?? 0).getTime() - new Date(a.note_date ?? 0).getTime(),
+  );
 
   // Posts: prefer live Supabase data, fallback to static
   const allPosts: BlogPost[] =
@@ -188,13 +193,13 @@ export default function Blog() {
         {tab === 'notes' && (
           <section className="px-6 pb-24">
             <div className="max-w-2xl mx-auto pt-6">
-              {notesLoading ? (
+              {notesLoading && allNotes.length === 0 ? (
                 <div className="py-20 text-center">
                   <p className="text-muted-foreground" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem' }}>
                     Loading...
                   </p>
                 </div>
-              ) : !liveNotes || liveNotes.length === 0 ? (
+              ) : allNotes.length === 0 ? (
                 <div className="py-16 text-center space-y-3">
                   <p
                     className="text-muted-foreground"
@@ -214,7 +219,7 @@ export default function Blog() {
                 </div>
               ) : (
                 <div>
-                  {liveNotes.map((note) => (
+                  {allNotes.map((note) => (
                     <NoteCard key={note.id} note={note} />
                   ))}
                 </div>
