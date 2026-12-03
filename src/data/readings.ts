@@ -23,6 +23,11 @@ export interface Reading {
 
 export const readings: Reading[] = [
   {
+    title: '微信文章（标题待核实）',
+    author: '作者待核实',
+    url: 'https://mp.weixin.qq.com/s/0OGjyiGkyh28XP6cNgCbMA',
+  },
+  {
     title: '后AI时代最重要的问题',
     author: '冯骥',
     publisher: '冯骥Yocar',
