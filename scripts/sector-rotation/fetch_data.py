@@ -20,6 +20,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 import pandas as pd
+import pandas_market_calendars as mcal
 import yfinance as yf
 
 # ---- ARTI Data API (可选) ----
@@ -308,15 +309,33 @@ def fetch_ohlcv(tickers, period):
     return raw, missing()
 
 
+def completed_session_rows(frame: pd.DataFrame, snapshot_at: datetime) -> pd.DataFrame:
+    """Yahoo daily dates are U.S. session labels, not observation timestamps."""
+    if frame.empty:
+        return frame
+    cutoff = pd.Timestamp(snapshot_at)
+    if cutoff.tzinfo is None:
+        raise ValueError("snapshot_at must include a time zone")
+    labels = frame.index.tz_localize(None).normalize()
+    schedule = mcal.get_calendar("NYSE").schedule(
+        start_date=labels.min().date(), end_date=labels.max().date()
+    )
+    complete = schedule.index[schedule["market_close"] <= cutoff]
+    return frame.loc[labels.isin(complete)]
+
+
 def main():
+    # Capture before the first request so a download crossing the closing bell
+    # cannot make a quote fetched before the bell count as a closing price.
+    snapshot_at = datetime.now(timezone.utc)
     tickers = list(SECTORS) + [BENCH]
     print(f"下载 {len(tickers)} 只 ETF 近两年日线 ...")
     raw, miss_core = fetch_ohlcv(tickers, "2y")
     if miss_core:
         sys.exit(f"下载失败: {','.join(miss_core)}")
-    close = raw["Close"].dropna(how="any")
-    if close.empty:
-        sys.exit("下载失败: 无数据")
+    close = completed_session_rows(raw["Close"], snapshot_at).dropna(how="any")
+    if len(close) < 23:
+        sys.exit("下载失败: 已收盘且各 ETF 共有的日线数据不足")
 
     asof = close.index[-1].strftime("%Y-%m-%d")
     spy = close[BENCH]
@@ -364,6 +383,9 @@ def main():
     extra = sorted({t for lst in list(STOCKS.values()) + list(ETFS.values()) for t, _ in lst})
     print(f"下载 {len(extra)} 只个股/相关 ETF 近两年日线 ...")
     eraw, _ = fetch_ohlcv(extra, "2y")
+    eraw = completed_session_rows(eraw, snapshot_at)
+    # Keep detail charts on or before the same completed session as the overview.
+    eraw = eraw.loc[eraw.index.tz_localize(None).normalize() <= close.index[-1]]
     eclose, ehigh, elow, evol = eraw["Close"], eraw["High"], eraw["Low"], eraw["Volume"]
 
     def quote(t):
