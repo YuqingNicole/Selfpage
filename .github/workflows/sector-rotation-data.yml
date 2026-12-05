@@ -36,7 +36,10 @@ jobs:
           cache-dependency-path: scripts/sector-rotation/requirements.txt
 
       - name: Install dependencies
-        run: pip install yfinance pandas requests
+        run: pip install -r scripts/sector-rotation/requirements.txt
+
+      - name: Test completed-session selection
+        run: python -m unittest discover -s scripts/sector-rotation -p 'test_*.py'
 
       - name: Run fetch_data.py
         working-directory: scripts/sector-rotation
